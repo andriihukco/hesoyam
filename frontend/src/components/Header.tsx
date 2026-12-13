@@ -2,13 +2,13 @@ import { useState, type ReactNode } from 'react';
 import { ago, call, sol, tone } from '../lib/api';
 import type { ThemePref } from '../lib/theme';
 import type { Snapshot } from '../lib/types';
-import { Dot, Switch } from './ui';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { ComputerIcon, Moon02Icon, Sun01Icon } from '@hugeicons/core-free-icons';
+import { GlassBadge, GlassButton } from '@/components/liquid-glass';
+import { Switch } from '@/components/liquid-glass/controls/Switch';
+import { Dot } from './ui';
 
-const Icon = {
-  auto: <svg viewBox="0 0 20 20" className="h-4 w-4" fill="currentColor"><path d="M10 2a8 8 0 1 0 0 16V2Z" /><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>,
-  light: <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><circle cx="10" cy="10" r="3.5" /><path d="M10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2M4 4l1.4 1.4M14.6 14.6 16 16M4 16l1.4-1.4M14.6 5.4 16 4" /></svg>,
-  dark: <svg viewBox="0 0 20 20" className="h-4 w-4" fill="currentColor"><path d="M15.5 12.6A6.5 6.5 0 0 1 7.4 4.5a6.5 6.5 0 1 0 8.1 8.1Z" /></svg>,
-};
+const themeIcon = { system: ComputerIcon, light: Sun01Icon, dark: Moon02Icon } as const;
 
 const nextTheme: Record<ThemePref, ThemePref> = { system: 'light', light: 'dark', dark: 'system' };
 const themeName: Record<ThemePref, string> = { system: 'Match system', light: 'Light', dark: 'Dark' };
@@ -37,22 +37,18 @@ export function Header({ s, online, theme, setTheme, onError }: {
           <div className="flex items-center gap-1.5 text-[12px] text-label-2">
             <Dot tone={online ? 'pos' : 'neg'} />
             <span className="truncate">{online ? 'Connected' : 'Offline'}</span>
-            <span className={`rounded px-1.5 text-[11px] font-semibold ${s.mode === 'paper' ? 'bg-tint/15 text-tint' : 'bg-neg-solid/15 text-neg'}`}
-              title={s.mode === 'paper' ? 'Virtual wallet. Fills use live curve state and Jupiter quotes.' : 'Real funds'}>
-              {s.mode === 'paper' ? 'PAPER' : 'LIVE'}
+            <span className="relative" title={s.mode === 'paper' ? 'Virtual wallet. Fills use live curve state and Jupiter quotes.' : 'Real funds'}>
+              <GlassBadge className={s.mode === 'paper' ? 'bg-sky-500 text-white' : 'bg-rose-600 text-white'}>{s.mode === 'paper' ? 'Paper' : 'Live'}</GlassBadge>
             </span>
           </div>
         </div>
         <div className="hidden lg:block"><StatusStrip s={s} compact /></div>
-        <button type="button" className="icon-btn" onClick={() => setTheme(nextTheme[theme])}
-          aria-label={`Appearance: ${themeName[theme]}. Tap to change.`} title={`Appearance: ${themeName[theme]}`}>
-          {Icon[theme === 'system' ? 'auto' : theme]}
-        </button>
-        <label className={`flex items-center gap-2 rounded-full py-1 pl-3 pr-1 ${s.killSwitch ? 'bg-neg-solid/15' : 'bg-fill'}`}
-          title="Blocks all new buys. Exits keep running.">
-          <span className={`text-[13px] font-semibold ${s.killSwitch ? 'text-neg' : 'text-label-2'}`}>New buys {s.killSwitch ? 'off' : 'on'}</span>
-          <Switch label="Kill switch: block all new buys" checked={s.killSwitch} disabled={busy} danger onChange={(on) => void toggleKill(on)} />
-        </label>
+        <GlassButton className="w-10 !px-0" icon={<HugeiconsIcon icon={themeIcon[theme]} />} onClick={() => setTheme(nextTheme[theme])}
+          aria-label={`Appearance: ${themeName[theme]}. Press to change.`} title={`Appearance: ${themeName[theme]}`} />
+        <div title="Blocks all new buys. Exits keep running.">
+          <Switch label={`New buys ${s.killSwitch ? 'off' : 'on'}`} checked={s.killSwitch} disabled={busy} color="#ff3b30"
+            onChange={(on) => void toggleKill(on)} />
+        </div>
       </div>
     </header>
   );

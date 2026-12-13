@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { GlassButton } from '@/components/liquid-glass';
 import { ago, call, short } from '../lib/api';
 import type { HolderReport } from '../lib/types';
 
@@ -34,9 +35,9 @@ export function HolderReportCard({ mint, now }: { mint: string; now: number }) {
       <div className="section-title flex items-center gap-2">
         <span className="mr-auto">Holders</span>
         {r && <span className="text-[11px] normal-case text-label-3">{ago(r.at, now)}</span>}
-        <button type="button" className="btn btn-tinted btn-sm" disabled={!!busy} onClick={() => load(true)}>
+        <GlassButton size="sm" disabled={!!busy} onClick={() => load(true)}>
           {busy === 'load' ? 'Loading…' : 'Refresh'}
-        </button>
+        </GlassButton>
       </div>
       <div className="card space-y-3 p-4 text-[13px]">
         {err && <p className="text-neg">{err}</p>}
@@ -83,9 +84,9 @@ export function HolderReportCard({ mint, now }: { mint: string; now: number }) {
                 <p className="whitespace-pre-wrap">{r.summary}</p>
               </div>
             ) : null}
-            <button type="button" className="btn btn-tinted btn-sm" disabled={!!busy} onClick={ask}>
+            <GlassButton size="sm" disabled={!!busy} onClick={ask}>
               {busy === 'ai' ? 'Asking Claude…' : r.summary ? 'Ask again' : 'Ask Claude to explain'}
-            </button>
+            </GlassButton>
           </>
         )}
       </div>

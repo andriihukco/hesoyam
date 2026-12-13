@@ -1,4 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { GlassBadge, GlassButton } from '@/components/liquid-glass';
+import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogFooter, GlassDialogTitle } from '@/components/liquid-glass/glass-dialog';
 import { call, dur, pct, px, short, sol, tone } from '../lib/api';
 import type { PositionDetail, Snapshot } from '../lib/types';
 import { PriceChart } from './PriceChart';
@@ -29,31 +31,17 @@ export function PositionDetailSheet({ id, s, onClose, onError }: { id: number; s
     };
   }, [id]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    const root = document.documentElement;
-    const prev = root.style.overflow;
-    root.style.overflow = 'hidden';
-    window.addEventListener('keydown', onKey);
-    return () => {
-      root.style.overflow = prev;
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [onClose]);
-
   return (
-    <div className="fixed inset-0 z-40" role="dialog" aria-modal="true" aria-label="Position details">
-      <button type="button" aria-label="Close" className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="absolute inset-x-0 bottom-0 flex max-h-[92dvh] flex-col rounded-t-2xl bg-bg shadow-2xl
-        sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:max-h-[88dvh] sm:w-[min(760px,94vw)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl">
-        <div className="mx-auto mt-2 h-1.5 w-10 rounded-full bg-fill-2 sm:hidden" aria-hidden />
-        {d ? <Body d={d} s={s} onClose={onClose} onError={onError} /> : <div className="p-10 text-center text-label-2">Loading…</div>}
-      </div>
-    </div>
+    <GlassDialog open onOpenChange={(o) => { if (!o) onClose(); }}>
+      <GlassDialogContent className="w-[min(760px,calc(100%-2rem))]!">
+        {d ? <Body d={d} s={s} onError={onError} /> : <GlassDialogTitle>Loading…</GlassDialogTitle>}
+        <GlassDialogFooter><GlassDialogClose>Close</GlassDialogClose></GlassDialogFooter>
+      </GlassDialogContent>
+    </GlassDialog>
   );
 }
 
-function Body({ d, s, onClose, onError }: { d: PositionDetail; s: Snapshot; onClose: () => void; onError: (e: string) => void }) {
+function Body({ d, s, onError }: { d: PositionDetail; s: Snapshot; onError: (e: string) => void }) {
   const p = d.position;
   const open = p.status === 'open';
   const now = d.serverTime;
@@ -97,29 +85,26 @@ function Body({ d, s, onClose, onError }: { d: PositionDetail; s: Snapshot; onCl
 
   return (
     <>
-      <div className="flex items-start gap-3 px-4 pb-2 pt-3">
+      <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <h2 className="mono truncate text-[20px] font-bold">{name}</h2>
-            <span className={`shrink-0 rounded px-1.5 text-[11px] font-semibold ${open ? 'bg-tint/15 text-tint' : 'bg-fill text-label-2'}`}>{open ? 'OPEN' : 'CLOSED'}</span>
+            <GlassDialogTitle className="mono truncate">{name}</GlassDialogTitle>
+            <span className="relative shrink-0"><GlassBadge className={open ? 'bg-sky-500 text-white' : 'bg-neutral-500 text-white'}>{open ? 'Open' : 'Closed'}</GlassBadge></span>
           </div>
           <div className="text-[13px] text-label-2">
             {new Date(p.openedAt).toLocaleString([], { hour12: false })}{!open && p.closeReason && ` · ${p.closeReason}`}
           </div>
         </div>
-        <button type="button" onClick={onClose} aria-label="Close details" className="icon-btn shrink-0">
-          <svg viewBox="0 0 20 20" className="h-4 w-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M5 5l10 10M15 5 5 15" /></svg>
-        </button>
       </div>
 
-      <div className="scroll-y min-h-0 flex-1 space-y-4 px-4 pb-[max(16px,env(safe-area-inset-bottom))]">
+      <div className="scroll-y max-h-[62dvh] min-h-0 space-y-4 pr-1">
         <div className="flex flex-wrap items-end gap-x-4 gap-y-1">
           <div>
             <div className="text-[12px] text-label-2">{open ? 'Unrealised + realised' : 'Result'}</div>
             <div className={`text-[34px] font-bold leading-none tracking-tight ${tone(pnl)}`}>{pnlPct >= 0 ? '+' : ''}{pnlPct.toFixed(1)}%</div>
           </div>
           <div className={`pb-1 text-[17px] font-semibold ${tone(pnl)}`}>{pnl >= 0 ? '+' : ''}{sol(pnl, 4)} SOL</div>
-          {open && <button className="btn btn-danger-tinted ml-auto shrink-0 whitespace-nowrap" onClick={() => void sell()}>Sell</button>}
+          {open && <GlassButton material="tinted" className="ml-auto shrink-0 bg-rose-600 text-white" onClick={() => void sell()}>Sell</GlassButton>}
         </div>
 
         <div className="card p-2"><PriceChart d={d} />
@@ -160,11 +145,11 @@ function Body({ d, s, onClose, onError }: { d: PositionDetail; s: Snapshot; onCl
 
         <HolderReportCard mint={p.mint} now={s.serverTime} />
 
-        <div className="flex flex-wrap gap-x-4 gap-y-1 pb-2 text-[13px]">
-          <a className="text-tint" href={`https://dexscreener.com/solana/${p.mint}`} target="_blank" rel="noreferrer">DexScreener ↗</a>
-          <a className="text-tint" href={`https://pump.fun/coin/${p.mint}`} target="_blank" rel="noreferrer">pump.fun ↗</a>
-          <a className="text-tint" href={`https://solscan.io/token/${p.mint}`} target="_blank" rel="noreferrer">Solscan ↗</a>
-          <button className="mono ml-auto text-label-2" title="Copy contract address" onClick={() => void navigator.clipboard?.writeText(p.mint)}>{short(p.mint)} ⧉</button>
+        <div className="flex flex-wrap items-center gap-2 pb-2">
+          <GlassButton size="sm" asChild><a href={`https://dexscreener.com/solana/${p.mint}`} target="_blank" rel="noreferrer">DexScreener ↗</a></GlassButton>
+          <GlassButton size="sm" asChild><a href={`https://pump.fun/coin/${p.mint}`} target="_blank" rel="noreferrer">pump.fun ↗</a></GlassButton>
+          <GlassButton size="sm" asChild><a href={`https://solscan.io/token/${p.mint}`} target="_blank" rel="noreferrer">Solscan ↗</a></GlassButton>
+          <GlassButton size="sm" className="mono ml-auto" title="Copy contract address" onClick={() => void navigator.clipboard?.writeText(p.mint)}>{short(p.mint)} · copy</GlassButton>
         </div>
         {s.mode === 'paper' && <p className="pb-2 text-[11px] text-label-3">Paper trade: fills are simulated from live quotes.</p>}
       </div>

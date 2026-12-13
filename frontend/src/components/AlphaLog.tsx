@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { ago, call, pct, short } from '../lib/api';
 import type { Signal, Snapshot } from '../lib/types';
-import { Card, Segmented } from './ui';
+import { GlassButton, GlassTabs } from '@/components/liquid-glass';
+import { GlassInput } from '@/components/liquid-glass/glass-input';
+import { Card } from './ui';
 import { Chats } from './Chats';
 import { ActivityList } from './Activity';
 
@@ -30,16 +32,17 @@ export function AlphaLog({ s, onError }: { s: Snapshot; onError: (e: string) => 
   return (
     <Card className="h-full" title="Logs" right={tab === 'signals' ? `${s.signals.length} signals` : tab === 'mentions' ? `${s.mentions.length} mentions` : tab === 'chats' ? `${s.chats.length} messages` : ''}>
       <div className="border-b border-sep p-2">
-        <Segmented
-          fill
-          label="Log view"
+        <GlassTabs
+          aria-label="Log view"
+          size="sm"
+          className="w-full"
           value={tab}
-          onChange={setTab}
+          onValueChange={setTab}
           options={[
             { value: 'signals', label: 'Signals' },
             { value: 'mentions', label: 'Mentions' },
-            { value: 'chats', label: 'Chats', title: 'Every new message in watched chats' },
-            { value: 'activity', label: 'Activity', title: 'What the bot did' },
+            { value: 'chats', label: 'Chats' },
+            { value: 'activity', label: 'Activity' },
           ]}
         />
       </div>
@@ -51,9 +54,9 @@ export function AlphaLog({ s, onError }: { s: Snapshot; onError: (e: string) => 
           if (text.trim()) void inject();
         }}
       >
-        <input
+        <GlassInput
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onValueChange={(v) => setText(v)}
           aria-label="Contract address to inject"
           placeholder="Paste a CA to test"
           autoCapitalize="none"
@@ -61,9 +64,11 @@ export function AlphaLog({ s, onError }: { s: Snapshot; onError: (e: string) => 
           spellCheck={false}
           enterKeyHint="go"
           title="Skips the channel rule; risk and momentum checks still apply"
-          className="field mono min-w-0 flex-1 text-[13px]"
+          size="lg"
+          className="min-w-0 flex-1"
+          inputClassName="mono"
         />
-        <button className="btn btn-tinted" disabled={!text.trim()}>Inject</button>
+        <GlassButton type="submit" size="lg" disabled={!text.trim()}>Inject</GlassButton>
       </form>
       <div className="scroll-y min-h-0 flex-1">
         {tab === 'signals'
@@ -105,8 +110,8 @@ function SignalRow({ sig, now }: { sig: Signal; now: number }) {
         <div className="space-y-1.5 bg-card-2/60 px-4 py-3 text-[13px]">
           <div className="mono break-all text-label-2">{sig.mint}</div>
           <div className="flex gap-3">
-            <a className="text-tint" href={`https://pump.fun/coin/${sig.mint}`} target="_blank" rel="noreferrer">pump.fun ↗</a>
-            <a className="text-tint" href={`https://dexscreener.com/solana/${sig.mint}`} target="_blank" rel="noreferrer">DexScreener ↗</a>
+            <GlassButton size="sm" asChild><a href={`https://pump.fun/coin/${sig.mint}`} target="_blank" rel="noreferrer">pump.fun ↗</a></GlassButton>
+            <GlassButton size="sm" asChild><a href={`https://dexscreener.com/solana/${sig.mint}`} target="_blank" rel="noreferrer">DexScreener ↗</a></GlassButton>
           </div>
           {delay !== null && (
             <div className="text-label-2" title="Price at our entry vs. price at the first mention: the cost of waiting for confirmation.">

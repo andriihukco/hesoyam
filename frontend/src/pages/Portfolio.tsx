@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ago, call, pct, short, sol, tone } from '../lib/api';
 import type { Portfolio as P, PortfolioGroup, PortfolioRange, Snapshot } from '../lib/types';
-import { Group, Segmented } from '../components/ui';
+import { GlassTabs } from '@/components/liquid-glass';
+import { GlassSelect } from '@/components/liquid-glass/glass-select';
+import { Group } from '../components/ui';
 import { LineChart } from '../components/LineChart';
 import { DailyBars } from '../components/DailyBars';
 
@@ -50,7 +52,7 @@ export function Portfolio({ s, onError, onOpen }: { s: Snapshot; onError: (e: st
           <h2 className="text-[22px] font-bold tracking-tight">Portfolio</h2>
           <p className="text-[13px] text-label-2">{s.mode === 'paper' ? 'Paper' : 'Live'} wallet · snapshots every 5 min and at each close</p>
         </div>
-        <Segmented label="Range" value={range} onChange={setRange}
+        <GlassTabs aria-label="Range" size="sm" value={range} onValueChange={setRange}
           options={[{ value: '1d', label: '1D' }, { value: '7d', label: '7D' }, { value: '30d', label: '30D' }, { value: 'all', label: 'All' }]} />
       </div>
 
@@ -92,14 +94,12 @@ export function Portfolio({ s, onError, onOpen }: { s: Snapshot; onError: (e: st
       <Group title="Closed trades" footer="In the selected range, newest first (up to 200). Tap a trade to see its chart, including what the price did after the exit.">
         <div className="row-sep flex flex-wrap items-center gap-2 p-2">
           <div className="min-w-[200px] flex-1">
-            <Segmented fill label="Outcome" value={filter} onChange={setFilter}
+            <GlassTabs aria-label="Outcome" size="sm" className="w-full" value={filter} onValueChange={setFilter}
               options={[{ value: 'all', label: 'All' }, { value: 'win', label: 'Wins' }, { value: 'loss', label: 'Losses' }]} />
           </div>
           {strategies.length > 1 && (
-            <select value={strategy} onChange={(e) => setStrategy(e.target.value)} aria-label="Strategy" className="field px-2 py-1 text-[13px]">
-              <option value="*">All strategies</option>
-              {strategies.map((x) => <option key={x} value={x}>{x}</option>)}
-            </select>
+            <GlassSelect label="Strategy" className="w-52" value={strategy} onValueChange={(v) => setStrategy(v ?? '*')}
+              options={[{ value: '*', label: 'All strategies' }, ...strategies.map((x) => ({ value: x, label: x }))]} />
           )}
         </div>
         {closed.map((c) => {

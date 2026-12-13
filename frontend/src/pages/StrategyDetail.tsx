@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { call, pct, sol, tone } from '../lib/api';
 import type { Snapshot, Strategy, StrategyDetail as Detail, VersionRow } from '../lib/types';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { ArrowLeft01Icon } from '@hugeicons/core-free-icons';
+import { GlassBadge, GlassButton } from '@/components/liquid-glass';
 import { Group } from '../components/ui';
 import { EquityCurve } from '../components/EquityCurve';
 import { StrategyEditor, fieldLabel } from '../components/StrategyEditor';
@@ -77,10 +80,10 @@ export function StrategyDetail({ id, s, onBack, onError }: { id: string; s: Snap
   return (
     <div className="flex flex-col gap-5">
       <div className="px-4">
-        <button type="button" className="mb-1 text-[15px] text-tint" onClick={editing ? () => setEditing(false) : onBack}>‹ {editing ? d.strategy.name : 'Strategies'}</button>
+        <GlassButton size="sm" className="mb-2" icon={<HugeiconsIcon icon={ArrowLeft01Icon} />} iconPosition="start" onClick={editing ? () => setEditing(false) : onBack}>{editing ? d.strategy.name : 'Strategies'}</GlassButton>
         <h2 className="flex items-center gap-2 text-[22px] font-bold tracking-tight">
           {d.strategy.name}
-          {s.activePresetId === id && <span className="rounded bg-tint/15 px-1.5 text-[11px] font-semibold text-tint">MAIN</span>}
+          {s.activePresetId === id && <span className="relative"><GlassBadge className="bg-sky-500 text-white">Main</GlassBadge></span>}
         </h2>
         {d.strategy.description && <p className="text-[13px] text-label-2">{d.strategy.description}</p>}
         {msg && <p role="status" className="mt-1 text-[13px] text-pos">{msg}</p>}
@@ -91,11 +94,11 @@ export function StrategyDetail({ id, s, onBack, onError }: { id: string; s: Snap
       ) : (
         <>
           <div className="flex flex-wrap gap-2 px-4">
-            <button type="button" className="btn btn-filled" disabled={isMainNow} onClick={() => void apply(v)}>
+            <GlassButton material="tinted" className="bg-blue-600 text-white" disabled={isMainNow} onClick={() => void apply(v)}>
               {isMainNow ? 'Main strategy' : `Apply v${v.version}`}
-            </button>
-            <button type="button" className="btn btn-tinted" onClick={() => setEditing(true)}>Edit → v{latest.version + 1}</button>
-            {!d.strategy.builtIn && <button type="button" className="btn text-neg" onClick={() => void archive()}>Archive</button>}
+            </GlassButton>
+            <GlassButton onClick={() => setEditing(true)}>Edit → v{latest.version + 1}</GlassButton>
+            {!d.strategy.builtIn && <GlassButton material="tinted" className="bg-rose-600 text-white" onClick={() => void archive()}>Archive</GlassButton>}
           </div>
 
           <Group title={`v${v.version} · paper results`} footer="A version counts only after about 30 closed trades; before that the numbers are mostly luck.">

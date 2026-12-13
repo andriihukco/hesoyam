@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react';
 import { call, setToken } from '../lib/api';
 import type { HardLimits, Snapshot, Strategy } from '../lib/types';
-import { Group, Segmented } from '../components/ui';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { ArrowLeft01Icon } from '@hugeicons/core-free-icons';
+import { GlassButton, GlassTabs } from '@/components/liquid-glass';
+import { GlassSelect } from '@/components/liquid-glass/glass-select';
+import { Group } from '../components/ui';
 import { SliderRow, type SliderSpec } from '../components/SliderRow';
 import { TelegramFolders } from '../components/TelegramFolders';
 import { useConfirm } from '../components/ConfirmSheet';
@@ -83,7 +87,7 @@ export function Settings({ s, onError }: { s: Snapshot; onError: (e: string) => 
     <div className="flex flex-col gap-5">
       {sec ? (
         <div className="px-4">
-          <button type="button" className="mb-1 text-[15px] text-tint" onClick={() => setSec(null)}>‹ Settings</button>
+          <GlassButton size="sm" className="mb-2" icon={<HugeiconsIcon icon={ArrowLeft01Icon} />} iconPosition="start" onClick={() => setSec(null)}>Settings</GlassButton>
           <h2 className="text-[22px] font-bold tracking-tight">{sections.find((x) => x.key === sec)!.label}</h2>
         </div>
       ) : (
@@ -104,11 +108,11 @@ export function Settings({ s, onError }: { s: Snapshot; onError: (e: string) => 
 
       {sec === 'mode' && (<>
       <Group title="Mode" footer="Paper mode uses a virtual wallet. Fills use live curve state and Jupiter quotes; failed transactions and MEV are not modelled.">
-        <div className="flex items-center justify-between gap-3 px-4 py-2 text-[15px]">
+        <div className="flex items-center justify-between gap-3 px-4 py-2.5 text-[15px]">
           Trading
-          <Segmented label="Trading mode" value={s.mode}
-            onChange={(m) => m === 'paper' && void call('POST', '/api/mode', { mode: m }).catch((e) => onError((e as Error).message))}
-            options={[{ value: 'paper', label: 'Paper' }, { value: 'live', label: 'Live', title: 'Live engine not built yet', disabled: !s.liveAvailable }]} />
+          <GlassTabs aria-label="Trading mode" size="sm" value={s.mode}
+            onValueChange={(m) => m === 'paper' && void call('POST', '/api/mode', { mode: m }).catch((e) => onError((e as Error).message))}
+            options={s.liveAvailable ? [{ value: 'paper', label: 'Paper' }, { value: 'live', label: 'Live' }] : [{ value: 'paper', label: 'Paper' }]} />
         </div>
         {!s.liveAvailable && <div className="row-sep px-4 py-2 text-[13px] text-label-2">Live engine not built yet.</div>}
       </Group>
@@ -118,12 +122,10 @@ export function Settings({ s, onError }: { s: Snapshot; onError: (e: string) => 
 
       {sec === 'rpc' && (<>
       <Group title="RPC" footer="Public RPC is rate-limited; holder checks fall back to RugCheck.">
-        <label className="flex items-center justify-between gap-3 px-4 py-2.5 text-[15px]">
-          Endpoint
-          <select value={draft.rpc} onChange={(e) => set('rpc', e.target.value)} className="min-w-0 max-w-[60%] bg-transparent text-right text-label-2 outline-none">
-            {s.rpc.options.map((o) => <option key={o.name} value={o.name}>{o.name}</option>)}
-          </select>
-        </label>
+        <div className="px-4 py-3">
+          <GlassSelect label="Endpoint" className="w-full" value={draft.rpc} onValueChange={(v) => v && set('rpc', v)}
+            options={s.rpc.options.map((o) => ({ value: o.name, label: o.name }))} />
+        </div>
       </Group>
       </>)}
 
@@ -165,18 +167,18 @@ export function Settings({ s, onError }: { s: Snapshot; onError: (e: string) => 
             <p className="text-[13px] text-label-2">New token. Shown once: save it in your password manager for other devices. This browser already uses it.</p>
             <div className="flex items-center gap-2">
               <code className="mono min-w-0 flex-1 break-all rounded-lg bg-fill px-2 py-1.5 text-[12px]">{shown}</code>
-              <button type="button" className="btn btn-tinted btn-sm shrink-0" onClick={copy}>{copied ? 'Copied' : 'Copy'}</button>
+              <GlassButton size="sm" className="shrink-0" onClick={copy}>{copied ? 'Copied' : 'Copy'}</GlassButton>
             </div>
-            <button type="button" className="text-[13px] text-tint" onClick={() => setShown(null)}>Hide</button>
+            <GlassButton size="sm" onClick={() => setShown(null)}>Hide</GlassButton>
           </div>
         )}
-        <button type="button" className="row-sep w-full px-4 py-2.5 text-left text-[15px] text-neg" onClick={() => void rotate()}>Rotate token now</button>
+        <div className="row-sep px-4 py-3"><GlassButton material="tinted" className="bg-rose-600 text-white" onClick={() => void rotate()}>Rotate token now</GlassButton></div>
       </Group>
       </>)}
 
       {sec === 'danger' && (<>
       <Group title="Danger zone">
-        <button className="w-full px-4 py-2.5 text-center text-[15px] text-neg" onClick={() => void reset()}>Reset paper wallet</button>
+        <div className="px-4 py-3"><GlassButton material="tinted" className="bg-rose-600 text-white" onClick={() => void reset()}>Reset paper wallet</GlassButton></div>
       </Group>
       </>)}
 
@@ -184,8 +186,8 @@ export function Settings({ s, onError }: { s: Snapshot; onError: (e: string) => 
         <div className="sticky bottom-[calc(76px+env(safe-area-inset-bottom))] z-10 lg:bottom-2">
           <div className="card flex items-center gap-2 px-4 py-2 shadow-lg ring-1 ring-sep">
             <span className="mr-auto text-[13px] text-label-2">Unsaved changes</span>
-            <button className="btn text-tint" onClick={() => setDirty(false)}>Cancel</button>
-            <button className="btn btn-filled" onClick={() => void save()}>Save</button>
+            <GlassButton onClick={() => setDirty(false)}>Cancel</GlassButton>
+            <GlassButton material="tinted" className="bg-blue-600 text-white" onClick={() => void save()}>Save</GlassButton>
           </div>
         </div>
       )}

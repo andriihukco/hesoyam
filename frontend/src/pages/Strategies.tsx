@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { call, sol, tone } from '../lib/api';
 import type { Snapshot, Stage, StrategyRow, VersionRow } from '../lib/types';
+import { GlassBadge, GlassButton } from '@/components/liquid-glass';
+import { GlassInput } from '@/components/liquid-glass/glass-input';
 import { Arena } from '../components/Arena';
 import { Group } from '../components/ui';
 import { StrategyDetail } from './StrategyDetail';
@@ -57,7 +59,7 @@ export function Strategies({ s, onError }: { s: Snapshot; onError: (e: string) =
                 <div className="flex items-center gap-1.5 text-[15px] font-medium">
                   <span className="truncate">{p.name}</span>
                   <span className="shrink-0 text-[12px] font-normal text-label-2">v{p.version ?? 1}</span>
-                  {s.activePresetId === p.id && <span className="shrink-0 rounded bg-tint/15 px-1.5 text-[11px] font-semibold text-tint">MAIN</span>}
+                  {s.activePresetId === p.id && <span className="relative shrink-0"><GlassBadge className="bg-sky-500 text-white">Main</GlassBadge></span>}
                 </div>
                 {p.description && <div className="truncate text-[12px] text-label-2">{p.description}</div>}
               </div>
@@ -74,9 +76,9 @@ export function Strategies({ s, onError }: { s: Snapshot; onError: (e: string) =
           );
         })}
         <form className="row-sep flex items-center gap-2 px-4 py-2" onSubmit={(e) => { e.preventDefault(); void create(); }}>
-          <input className="field min-w-0 flex-1 px-3 py-1.5 text-[15px]" placeholder="New strategy from current settings…"
-            value={name} maxLength={40} onChange={(e) => setName(e.target.value)} aria-label="New strategy name" />
-          <button className="btn btn-filled" disabled={busy || !name.trim()}>Create</button>
+          <GlassInput className="min-w-0 flex-1" placeholder="New strategy from current settings…"
+            value={name} maxLength={40} onValueChange={(v) => setName(v)} aria-label="New strategy name" />
+          <GlassButton type="submit" material="tinted" className="bg-blue-600 text-white" disabled={busy || !name.trim()}>Create</GlassButton>
         </form>
       </Group>
     </div>

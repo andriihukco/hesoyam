@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { ago, call, short } from '../lib/api';
 import type { DiscoveryBoard, DiscoveryList, DiscoveryToken, Snapshot } from '../lib/types';
-import { Segmented } from '../components/ui';
+import { GlassButton, GlassTabs } from '@/components/liquid-glass';
+import { GlassInput } from '@/components/liquid-glass/glass-input';
+import { Checkbox } from '@/components/liquid-glass/controls/Checkbox';
 import { CoinSheet } from '../components/CoinSheet';
 
 const BOARDS: { key: DiscoveryBoard; label: string; hint: string }[] = [
@@ -51,8 +53,10 @@ export function Discovery({ s, onError }: { s: Snapshot; onError: (e: string) =>
 
       {/* Phones: one board at a time. Only the visible layout is mounted, so hidden boards do not poll. */}
       {!wide && <div>
-        <Segmented fill label="Board" value={phoneBoard} onChange={setPhoneBoard}
-          options={[...BOARDS.map((b) => ({ value: b.key, label: b.key === 'soon' ? 'Soon' : b.label })), { value: 'trending' as const, label: 'Trending' }, { value: 'promoted' as const, label: 'Promoted' }]} />
+        <div className="overflow-x-auto [scrollbar-width:none]">
+          <GlassTabs aria-label="Board" size="sm" value={phoneBoard} onValueChange={setPhoneBoard}
+            options={[...BOARDS.map((b) => ({ value: b.key, label: b.key === 'soon' ? 'Soon' : b.key === 'graduated' ? 'Done' : b.label })), { value: 'trending' as const, label: 'Hot' }, { value: 'promoted' as const, label: 'Paid' }]} />
+        </div>
         <div className="mt-3"><BoardColumn board={phoneBoard} q={q} s={s} onOpen={setOpen} onError={onError} /></div>
       </div>}
 
@@ -67,7 +71,7 @@ export function Discovery({ s, onError }: { s: Snapshot; onError: (e: string) =>
       </div>
       <section aria-label="Trending and promoted">
         <div className="mb-2 px-1">
-          <Segmented label="List" value={side} onChange={setSide}
+          <GlassTabs aria-label="List" size="md" value={side} onValueChange={setSide}
             options={[{ value: 'trending', label: 'Trending (our score)' }, { value: 'promoted', label: 'Promoted (paid)' }]} />
         </div>
         <BoardColumn board={side} q={q} s={s} onOpen={setOpen} onError={onError} grid />
@@ -82,8 +86,8 @@ function FilterBar({ f, setF }: { f: Filters; setF: (f: Filters) => void }) {
   const field = (k: keyof Omit<Filters, 'socials'>, label: string, ph: string) => (
     <label className="flex items-center gap-1.5 text-[13px] text-label-2">
       {label}
-      <input className="field w-20 px-2 py-1 text-[13px]" inputMode="decimal" placeholder={ph} value={f[k]}
-        onChange={(e) => setF({ ...f, [k]: e.target.value.replace(/[^0-9.]/g, '') })} aria-label={label} />
+      <GlassInput className="w-24" size="sm" clearable={false} inputMode="decimal" placeholder={ph} value={f[k]}
+        onValueChange={(v) => setF({ ...f, [k]: v.replace(/[^0-9.]/g, '') })} aria-label={label} />
     </label>
   );
   return (
@@ -92,10 +96,8 @@ function FilterBar({ f, setF }: { f: Filters; setF: (f: Filters) => void }) {
       {field('maxMc', 'to $', 'any')}
       {field('maxAgeMin', 'Age ≤ min', 'any')}
       {field('maxDevPct', 'Dev buy ≤ %', 'any')}
-      <label className="flex items-center gap-1.5 text-[13px] text-label-2">
-        <input type="checkbox" checked={f.socials} onChange={(e) => setF({ ...f, socials: e.target.checked })} /> Has socials
-      </label>
-      {JSON.stringify(f) !== JSON.stringify(NONE) && <button type="button" className="text-[13px] text-tint" onClick={() => setF(NONE)}>Clear</button>}
+      <Checkbox label="Has socials" size="sm" checked={f.socials} onChange={(v) => setF({ ...f, socials: v })} />
+      {JSON.stringify(f) !== JSON.stringify(NONE) && <GlassButton size="sm" onClick={() => setF(NONE)}>Clear</GlassButton>}
     </div>
   );
 }

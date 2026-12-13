@@ -12,6 +12,10 @@ import { ConfirmProvider } from './components/ConfirmSheet';
 import { Settings } from './pages/Settings';
 import { Portfolio } from './pages/Portfolio';
 import { Discovery } from './pages/Discovery';
+import { Forward } from './pages/Forward';
+import { GlassButton } from '@/components/liquid-glass';
+import { GlassInput } from '@/components/liquid-glass/glass-input';
+import { GlassToaster, toast } from '@/components/liquid-glass/glass-toast';
 
 const TAB_KEY = '1mbot.tab';
 const readTab = (): Tab => {
@@ -36,11 +40,9 @@ function Shell() {
   const { snap, online, needToken } = useSnapshot();
   const [theme, setTheme] = useTheme();
   const [tab, setTab] = useState<Tab>(readTab);
-  const [error, setError] = useState<string | null>(null);
   const [detailId, setDetailId] = useState<number | null>(null);
   const onError = (e: string) => {
-    setError(e);
-    setTimeout(() => setError(null), 6000);
+    toast.error('Something went wrong', { description: e });
   };
   useEffect(() => {
     try {
@@ -62,8 +64,8 @@ function Shell() {
         }}
       >
         <h1 className="text-[28px] font-bold">Dashboard token</h1>
-        <input name="t" type="password" autoComplete="current-password" aria-label="Dashboard token" className="field w-full" />
-        <button className="btn btn-filled w-full">Continue</button>
+        <GlassInput name="t" type="password" autoComplete="current-password" aria-label="Dashboard token" size="lg" className="w-full" />
+        <GlassButton type="submit" size="lg" material="tinted" className="w-full bg-blue-600 text-white">Continue</GlassButton>
       </form>
     );
   }
@@ -72,14 +74,9 @@ function Shell() {
   return (
     <div className="flex min-h-dvh flex-col lg:h-dvh lg:overflow-hidden">
       <Header s={snap} online={online} theme={theme} setTheme={setTheme} onError={onError} />
-      {error && (
-        <div role="alert" className="fixed inset-x-4 top-[max(16px,env(safe-area-inset-top))] z-[60] mx-auto max-w-md rounded-2xl bg-neg-solid px-4 py-3 text-[15px] font-medium text-white shadow-lg">
-          {error}
-        </div>
-      )}
       <div className="mx-auto flex w-full max-w-[1600px] flex-1 lg:min-h-0">
         <SideNav tab={tab} setTab={setTab} openPositions={snap.positions.length} />
-        <main className="min-w-0 flex-1 px-4 pb-[calc(84px+env(safe-area-inset-bottom))] pt-3 lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:pb-4">
+        <main className="min-w-0 flex-1 px-4 pb-[calc(96px+env(safe-area-inset-bottom))] pt-3 lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:pb-4">
           {tab === 'home' && (
             <div className="grid grid-cols-[minmax(0,1fr)] gap-5 xl:h-full xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
               <section aria-label="Positions" className="flex min-h-0 flex-col gap-4">
@@ -116,6 +113,9 @@ function Shell() {
               <Strategies s={snap} onError={onError} />
             </section>
           )}
+          {tab === 'forward' && (
+            <section aria-label="Forward test" className="mx-auto max-w-[900px]"><Forward onError={onError} /></section>
+          )}
           {tab === 'settings' && (
             <section aria-label="Settings" className="mx-auto max-w-[640px]"><Settings s={snap} onError={onError} /></section>
           )}
@@ -123,6 +123,7 @@ function Shell() {
       </div>
       {detailId !== null && <PositionDetailSheet id={detailId} s={snap} onClose={() => setDetailId(null)} onError={onError} />}
       <TabBar tab={tab} setTab={setTab} openPositions={snap.positions.length} />
+      <GlassToaster />
     </div>
   );
 }

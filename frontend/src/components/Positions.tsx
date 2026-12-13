@@ -1,3 +1,4 @@
+import { GlassButton } from '@/components/liquid-glass';
 import { ago, call, pct, short, sol, tone } from '../lib/api';
 import type { Position, Snapshot } from '../lib/types';
 import { Card } from './ui';
@@ -20,7 +21,7 @@ export function Positions({ s, onError, onOpen }: { s: Snapshot; onError: (e: st
     <Card
       className="min-h-0 xl:flex-1"
       title={`Positions · ${s.positions.length}/${s.strategy.maxOpenPositions}`}
-      right={s.positions.length > 0 && <button className="font-semibold text-neg" onClick={() => void panic()}>Sell all</button>}
+      right={s.positions.length > 0 && <GlassButton size="sm" material="tinted" className="bg-rose-600 text-white" onClick={() => void panic()}>Sell all</GlassButton>}
     >
       <div className="scroll-y min-h-0">
       {s.positions.map((p) => {
@@ -48,7 +49,7 @@ export function Positions({ s, onError, onOpen }: { s: Snapshot; onError: (e: st
               <div className={`text-[12px] ${tone(upnl)}`}>{upnl >= 0 ? '+' : ''}{sol(upnl)} SOL</div>
             </div>
             </button>
-            <button className="btn btn-sm btn-danger-tinted" onClick={() => void dump(p)}>Sell</button>
+            <GlassButton size="sm" material="tinted" className="bg-rose-600 text-white" onClick={() => void dump(p)}>Sell</GlassButton>
           </div>
         );
       })}

@@ -1,7 +1,8 @@
 import { Fragment, useMemo, useState } from 'react';
 import { ago, short } from '../lib/api';
 import type { ChatLine, Snapshot } from '../lib/types';
-import { Segmented } from './ui';
+import { GlassTabs } from '@/components/liquid-glass';
+import { GlassSelect } from '@/components/liquid-glass/glass-select';
 import { CoinSheet } from './CoinSheet';
 
 const tone: Record<string, string> = {
@@ -33,14 +34,11 @@ export function Chats({ s, onError }: { s: Snapshot; onError: (e: string) => voi
   return (
     <>
       <div className="flex flex-wrap items-center gap-2 border-b border-sep px-3 py-2">
-        <Segmented label="Message filter" value={filter} onChange={setFilter}
+        <GlassTabs aria-label="Message filter" size="sm" value={filter} onValueChange={setFilter}
           options={[{ value: 'all', label: 'All' }, { value: 'ca', label: 'With CA' }]} />
         {folders.length > 1 && (
-          <select value={folder} onChange={(e) => setFolder(e.target.value)} aria-label="Folder"
-            className="field ml-auto max-w-[50%] px-2 py-1 text-[13px]">
-            <option value="*">All folders</option>
-            {folders.map((f) => <option key={f} value={f}>{f}</option>)}
-          </select>
+          <GlassSelect label="Folder" className="ml-auto w-44" value={folder} onValueChange={(v) => setFolder(v ?? '*')}
+            options={[{ value: '*', label: 'All folders' }, ...folders.map((f) => ({ value: f, label: f }))]} />
         )}
       </div>
       <div className="scroll-y min-h-0 flex-1">

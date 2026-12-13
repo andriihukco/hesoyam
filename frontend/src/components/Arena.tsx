@@ -1,7 +1,11 @@
 import { call, sol, tone } from '../lib/api';
 import type { ArenaLane, Snapshot } from '../lib/types';
-import { Group, Switch } from './ui';
+import { GlassBadge, GlassButton } from '@/components/liquid-glass';
+import { Switch } from '@/components/liquid-glass/controls/Switch';
+import { Group } from './ui';
 import { useConfirm } from './ConfirmSheet';
+
+const ROW = 'row-sep [&>div]:flex [&>div]:w-full [&>div]:justify-between';
 
 /** Arena: every preset paper-trades the same signals at once; leaderboard ranked by total PnL. */
 export function Arena({ s, onError }: { s: Snapshot; onError: (e: string) => void }) {
@@ -22,18 +26,13 @@ export function Arena({ s, onError }: { s: Snapshot; onError: (e: string) => voi
         ? `Ranked by total PnL. A lane counts only after ${a.minTrades} closed trades; before that the order is mostly luck. Win % is shown but not used to rank.`
         : 'Runs every preset at the same time on the same signals, each with its own 10 SOL paper wallet, and ranks them. Your main strategy pauses new buys while Arena runs.'}
     >
-      <div className="row-sep flex items-center justify-between gap-3 px-4 py-2 text-[15px]">
-        <span>Test all presets in parallel</span>
-        <Switch label="Arena mode" checked={a.enabled} onChange={(v) => set({ enabled: v })} />
+      <div className={`${ROW} px-4 py-2.5`}>
+        <Switch label="Test all presets in parallel" labelSide="left" checked={a.enabled} onChange={(v) => set({ enabled: v })} />
       </div>
       {a.enabled && (
         <>
-          <div className="row-sep flex items-center justify-between gap-3 px-4 py-2 text-[15px]">
-            <span>
-              Auto-select best
-              <span className="block text-[12px] text-label-2">Applies the leader after it leads for 24 h</span>
-            </span>
-            <Switch label="Auto-select best" checked={a.autoSelect} onChange={(v) => set({ autoSelect: v })} />
+          <div className={`${ROW} px-4 py-2.5`}>
+            <Switch label="Auto-select best" description="Applies the leader after it leads for 24 h" labelSide="left" checked={a.autoSelect} onChange={(v) => set({ autoSelect: v })} />
           </div>
           {a.lanes.map((l) => {
             const isLeader = a.leader?.id === l.id;
@@ -46,7 +45,7 @@ export function Arena({ s, onError }: { s: Snapshot; onError: (e: string) => voi
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5 text-[15px] font-medium">
                     <span className="truncate">{l.name}</span>
-                    {isMain && <span className="shrink-0 rounded bg-tint/15 px-1.5 text-[11px] font-semibold text-tint">MAIN</span>}
+                    {isMain && <span className="relative shrink-0"><GlassBadge className="bg-sky-500 text-white">Main</GlassBadge></span>}
                     {isLeader && <span className="shrink-0 text-[11px] font-semibold text-pos">leader {leaderHours.toFixed(0)}h</span>}
                   </div>
                   <div className="text-[12px] tabular-nums text-label-2">
@@ -64,7 +63,7 @@ export function Arena({ s, onError }: { s: Snapshot; onError: (e: string) => voi
                   <div className={`text-[15px] font-semibold tabular-nums ${tone(l.pnl)}`}>{l.pnl >= 0 ? '+' : ''}{sol(l.pnl, 3)}</div>
                   <div className="text-[11px] text-label-3">{sol(l.balanceSol, 2)} SOL</div>
                   {!isMain && l.count > 0 && (
-                    <button className="mt-0.5 text-[13px] font-medium text-tint" onClick={() => void use(l)}>Use</button>
+                    <GlassButton size="sm" className="mt-1" onClick={() => void use(l)}>Use</GlassButton>
                   )}
                 </div>
               </div>

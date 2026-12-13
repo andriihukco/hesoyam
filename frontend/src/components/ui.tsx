@@ -1,29 +1,5 @@
 import type { ReactNode } from 'react';
 
-export function Segmented<T extends string>({ value, options, onChange, label, fill }: {
-  value: T; options: { value: T; label: ReactNode; title?: string; disabled?: boolean }[]; onChange: (v: T) => void; label: string; fill?: boolean;
-}) {
-  return (
-    <div className={`seg ${fill ? 'seg-fill' : ''}`} role="group" aria-label={label}>
-      {options.map((o) => (
-        <button key={o.value} type="button" title={o.title} aria-pressed={value === o.value} disabled={o.disabled}
-          className="disabled:cursor-not-allowed disabled:opacity-40" onClick={() => onChange(o.value)}>
-          {o.label}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-export function Switch({ checked, onChange, label, disabled, danger }: {
-  checked: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean; danger?: boolean;
-}) {
-  return (
-    <button type="button" role="switch" aria-checked={checked} aria-label={label} disabled={disabled}
-      className={`switch ${danger ? 'switch-danger' : ''}`} onClick={() => onChange(!checked)} />
-  );
-}
-
 export function Card({ title, right, children, className = '' }: { title?: ReactNode; right?: ReactNode; children: ReactNode; className?: string }) {
   return (
     <section className={`flex min-h-0 flex-col ${className}`}>

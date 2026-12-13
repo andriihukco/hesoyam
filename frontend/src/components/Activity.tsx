@@ -1,4 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { Search01Icon } from '@hugeicons/core-free-icons';
+import { GlassButton } from '@/components/liquid-glass';
+import { GlassInput } from '@/components/liquid-glass/glass-input';
+import { GlassSelect } from '@/components/liquid-glass/glass-select';
 import { call, dur, pct, short, sol, tone } from '../lib/api';
 import type { Activity, AllTimeStats, Snapshot, TradeRef } from '../lib/types';
 
@@ -58,23 +63,21 @@ export function ActivityList({ s }: { s: Snapshot }) {
   return (
     <div className="scroll-y min-h-0 flex-1">
       <StatsPanel s={s} />
-      <div className="sticky top-0 z-10 flex gap-2 border-y border-sep bg-card p-2">
-        <input
+      <div className="sticky top-0 z-10 flex items-end gap-2 border-y border-sep bg-card p-2">
+        <GlassInput
           value={q}
-          onChange={(e) => setQ(e.target.value)}
+          onValueChange={(v) => setQ(v)}
           aria-label="Search activity"
           placeholder={`Search ${(s.activityTotal ?? 0).toLocaleString()} lines`}
+          start={<HugeiconsIcon icon={Search01Icon} />}
+          size="lg"
           autoCapitalize="none"
           autoCorrect="off"
           spellCheck={false}
-          className="field min-w-0 flex-1 text-[13px]"
+          className="min-w-0 flex-1"
         />
-        <select value={level} onChange={(e) => setLevel(e.target.value)} aria-label="Filter by level" className="field w-auto text-[13px]">
-          <option value="">All</option>
-          <option value="trade">Trades</option>
-          <option value="warn">Warnings</option>
-          <option value="info">Info</option>
-        </select>
+        <GlassSelect label="Level" className="w-36" value={level || 'all'} onValueChange={(v) => setLevel(!v || v === 'all' ? '' : v)}
+          options={[{ value: 'all', label: 'All' }, { value: 'trade', label: 'Trades' }, { value: 'warn', label: 'Warnings' }, { value: 'info', label: 'Info' }]} />
       </div>
       <div className="mono space-y-1 px-4 py-3 text-[12px] leading-relaxed">
         {lines.map((a, i) => (
@@ -84,9 +87,9 @@ export function ActivityList({ s }: { s: Snapshot }) {
         ))}
         {!lines.length && <div className="py-10 text-center font-sans text-[15px] text-label-3">Nothing yet</div>}
         {lines.length > 0 && !done && (found || level || lines.length < (s.activityTotal ?? 0)) && (
-          <button className="btn btn-tinted mt-2 w-full font-sans" disabled={loading} onClick={() => void loadOlder()}>
+          <GlassButton className="mt-2 w-full" disabled={loading} onClick={() => void loadOlder()}>
             {loading ? 'Loading…' : 'Load older'}
-          </button>
+          </GlassButton>
         )}
         {done && lines.length > 0 && <div className="py-3 text-center font-sans text-[12px] text-label-3">Start of log</div>}
       </div>

@@ -1,6 +1,10 @@
 import { useState } from 'react';
 import { call } from '../lib/api';
 import type { Snapshot } from '../lib/types';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { Delete02Icon } from '@hugeicons/core-free-icons';
+import { GlassButton } from '@/components/liquid-glass';
+import { GlassInput } from '@/components/liquid-glass/glass-input';
 import { Group } from './ui';
 import { useConfirm } from './ConfirmSheet';
 
@@ -44,15 +48,15 @@ export function TelegramFolders({ s, onError }: { s: Snapshot; onError: (e: stri
                 {f.error ?? (f.title ? `${f.channels} chat${f.channels === 1 ? '' : 's'}` : 'Not loaded yet')}
               </div>
             </div>
-            <button className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-neg-solid text-[15px] leading-none text-white"
-              aria-label={`Remove folder ${name}`} onClick={() => remove(f.link, name)}>−</button>
+            <GlassButton size="sm" className="w-8 shrink-0 !px-0" icon={<HugeiconsIcon icon={Delete02Icon} />}
+              aria-label={`Remove folder ${name}`} onClick={() => remove(f.link, name)} />
           </div>
         );
       })}
       <form className="row-sep flex items-center gap-2 px-4 py-2" onSubmit={(e) => { e.preventDefault(); void add(); }}>
-        <input value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://t.me/addlist/…" aria-label="Folder link"
-          inputMode="url" autoCapitalize="off" autoCorrect="off" spellCheck={false} enterKeyHint="done" className="field min-w-0 flex-1 py-1.5" />
-        <button className="btn btn-filled btn-sm shrink-0" disabled={busy || !link.trim()}>{busy ? 'Adding…' : 'Add'}</button>
+        <GlassInput value={link} onValueChange={(v) => setLink(v)} placeholder="https://t.me/addlist/…" aria-label="Folder link"
+          inputMode="url" autoCapitalize="off" autoCorrect="off" spellCheck={false} enterKeyHint="done" className="min-w-0 flex-1" />
+        <GlassButton type="submit" material="tinted" className="shrink-0 bg-blue-600 text-white" disabled={busy || !link.trim()}>{busy ? 'Adding…' : 'Add'}</GlassButton>
       </form>
     </Group>
   );
