@@ -53,6 +53,8 @@ const EnvSchema = z.object({
   LIVE_TRADING_ENABLED: bool(false),
   /** Discovery boards (free PumpPortal new-token feed + DexScreener). */
   DISCOVERY_ENABLED: bool(true),
+  /** Forward paper test of fixed SOL/USDT strategies (Binance public candles). */
+  FORWARD_TEST_ENABLED: bool(true),
   // Hard limits for agents and live trading. Only settable here; agents and the UI cannot change them.
   AGENT_LIVE_ENABLED: bool(false),
   LIVE_MAX_BUY_SOL: opt(z.coerce.number().positive()),

@@ -7,6 +7,7 @@ import { env, ROOT_DIR } from '../config/env.js';
 import type { Bot } from '../bot.js';
 import { errMsg, log } from '../lib/util.js';
 import type { DashboardToken } from './token.js';
+import type { ForwardTest } from '../forward/runner.js';
 
 function presented(req: FastifyRequest): string | undefined {
   const h = req.headers['x-dashboard-token'];
@@ -14,7 +15,7 @@ function presented(req: FastifyRequest): string | undefined {
   return (typeof h === 'string' && h) || q || undefined;
 }
 
-export async function buildServer(bot: Bot, token: DashboardToken) {
+export async function buildServer(bot: Bot, token: DashboardToken, forward?: ForwardTest) {
   const authorized = (req: FastifyRequest) => token.check(presented(req));
   const snapshot = () => ({ ...bot.snapshot(), tokenStatus: token.status() });
   const app = Fastify({ logger: false });
@@ -62,6 +63,7 @@ export async function buildServer(bot: Bot, token: DashboardToken) {
   app.post('/api/positions/:id/sell', async (req) => run(() => bot.sellPosition(Number((req.params as { id: string }).id))));
   app.post('/api/panic-sell', async () => run(() => bot.panicSellAll()));
   app.post('/api/inject', async (req) => run(() => bot.inject(String((req.body as { text?: string })?.text ?? ''))));
+  app.get('/api/forward', async () => run(() => (forward ? forward.snapshot() : { disabled: true })));
   app.get('/api/stats', async () => run(() => bot.allTimeStats()));
   app.get('/api/discovery', async (req) => run(() => bot.discoveryList((req.query ?? {}) as Record<string, string | undefined>)));
   app.get('/api/portfolio', async (req) => run(() => bot.portfolio(String((req.query as { range?: string })?.range ?? 'all'))));
